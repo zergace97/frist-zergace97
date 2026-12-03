@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원천징수 예수금 한 사이클</title>
+<style>
+:root{
+  --yel:#FFB621; --cream:#FFEDC7; --soft:#FFF4DA; --ink:#333333; --muted:#6b6b6b;
+  --line:#333333; --white:#ffffff; --ok:#1E7D55; --ok-bg:#E3F4EC; --no:#C0392B; --no-bg:#FBE7E4; --guess:#D9480F;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;display:flex;flex-direction:column;word-break:keep-all;overflow-wrap:break-word}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;font-size:14px}
+header.top b{font-weight:700}
+.bar{height:6px;background:#f3dca8;margin:0 16px;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .25s}
+main{flex:1;overflow-y:auto;padding:14px 16px 20px}
+.slide{display:none;max-width:860px;margin:0 auto;background:var(--white);border:3px solid var(--line);border-radius:22px;padding:22px 20px 26px}
+.slide.on{display:block}
+h1,h2{margin:0 0 14px;line-height:1.3;text-align:center;font-weight:800;word-break:keep-all}
+h2{font-size:clamp(24px,5vw,34px)}
+.cover{text-align:center;padding:40px 16px}
+.cover .eyebrow{font-size:16px;color:var(--muted)}
+.cover h1{font-size:clamp(46px,12vw,84px);margin:10px 0 18px}
+.notice{font-size:14px;text-align:center;color:var(--muted);border-top:2px solid var(--line);margin-top:18px;padding-top:10px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px}
+.note b{display:block;font-size:13px;color:var(--muted)}
+.card{border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+.card .head{background:var(--yel);border-bottom:2px solid var(--line);padding:8px 12px;font-weight:700;text-align:center}
+.card .body{padding:12px 14px}
+.card ul{margin:0;padding-left:20px}
+.card li{margin:4px 0}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.goals li{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--yel);border:2px solid var(--line);display:grid;place-items:center;font-weight:800}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:stretch}
+.steps .lab{flex:none;width:72px;background:var(--yel);border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.steps .txt{flex:1;border:2px solid var(--line);border-radius:8px;padding:8px 12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.win{border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.win .t{background:var(--ink);color:#fff;padding:7px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.win .t span:last-child{color:var(--yel);font-weight:700}
+.win .m{background:var(--cream);border-bottom:2px solid var(--line);padding:6px 12px;font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 14px;padding:10px 12px;font-size:14px;border-bottom:1px solid #ccc}
+.fields div{display:flex;gap:8px}
+.fields dt{color:var(--muted);min-width:70px;margin:0}
+.fields dd{margin:0;font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:460px}
+th,td{border:1px solid #c9c9c9;padding:6px 8px;text-align:left;white-space:nowrap}
+th{background:var(--yel)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--soft);font-weight:700}
+.tag{font-size:12px;font-weight:700;color:var(--guess);white-space:nowrap}
+.tag.ok{color:var(--ok)}
+.confuse{display:inline-block;background:var(--ink);color:var(--yel);font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+/* 참여 요소 */
+.act{border:2px dashed var(--yel);border-radius:14px;padding:12px 14px;margin-top:16px;background:#fffdf7}
+.act .q{font-weight:700;margin-bottom:8px}
+.act .kind{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+button{font-family:inherit;font-size:16px;cursor:pointer}
+.reveal-btn{background:var(--yel);border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700}
+.reveal{margin-top:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.opt[aria-pressed="true"].right{background:var(--ok-bg);border-color:var(--ok)}
+.opt[aria-pressed="true"].wrong{background:var(--no-bg);border-color:var(--no)}
+.fb{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:15px}
+.fb.right{background:var(--ok-bg)}
+.fb.wrong{background:var(--no-bg)}
+.fb b{display:block}
+.check{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+.check label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#e09a00}
+.check input:checked + span{text-decoration:line-through;color:var(--muted)}
+.count{font-size:14px;color:var(--muted);margin-top:8px}
+textarea{width:100%;font-family:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:10px;resize:vertical;min-height:70px}
+.pledge-out{margin-top:10px;background:var(--yel);border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:700;text-align:center}
+.calc{display:grid;gap:8px}
+.calc label{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center}
+.calc input{font-size:16px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;width:100%;font-family:inherit}
+.big{font-size:clamp(46px,12vw,84px);font-weight:800;text-align:center;line-height:1.15;margin:16px 0}
+nav.ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 14px;background:var(--cream);border-top:2px solid var(--line)}
+nav.ctl button{background:var(--white);border:2px solid var(--line);border-radius:12px;padding:10px 18px;font-weight:700;min-width:96px}
+nav.ctl button.next{background:var(--yel)}
+nav.ctl button:disabled{opacity:.4;cursor:default}
+nav.ctl .pg{font-weight:700;font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e09a00;outline-offset:2px}
+@media (max-width:480px){body{font-size:16px}.slide{padding:18px 14px 22px;border-radius:16px}.calc label{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><b>학교회계 세입세출외현금 · 주제 4</b><span>교육용 예시 · 입력 내용은 저장되지 않습니다</span></header>
+<div class="bar"><i id="bar"></i></div>
+
+<main id="main">
+
+<!-- 1 -->
+<section class="slide cover">
+  <div class="eyebrow">학교회계 세입세출외현금 · 주제 4</div>
+  <h1>원천징수<br>예수금</h1>
+  <p>오늘은 급여에서 뗀 소득세와 4대보험 본인부담금이 세입세출외현금으로 들어왔다가 납부되어 잔액이 0이 되기까지, 한 사이클을 화면 예시로 따라갑니다.</p>
+  <p class="notice">모든 화면은 교육용으로 다시 그린 예시이며 실제 K-에듀파인 화면이 아닙니다.</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>오늘 강의의 학습목표</h2>
+  <ol class="goals">
+    <li><span class="num">1</span>급여 공제액 입력</li>
+    <li><span class="num">2</span>예수금 수입 확인</li>
+    <li><span class="num">3</span>납부액 대조하기</li>
+    <li><span class="num">4</span>본인부담분 납부</li>
+    <li><span class="num">5</span>기관부담금 지출</li>
+    <li><span class="num">6</span>월말 잔액 대사</li>
+  </ol>
+  <div class="note"><b>설명</b>여섯 단계를 차례로 봅니다. 1~3단계는 급여 지급일부터 다음 달 초까지, 4~6단계는 다음 달 10일 납부기한까지의 일입니다.</div>
+  <p class="notice">모든 화면은 교육용 예시이며 실제 K-에듀파인 화면이 아닙니다.</p>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div style="text-align:center"><span class="confuse">헷갈림 주의 1</span></div>
+  <h2>예수금이란?</h2>
+  <div class="act">
+    <div class="kind">눌러서 답 펼치기</div>
+    <div class="q">한 줄로 말하면?</div>
+    <button class="reveal-btn" data-reveal>답 펼치기</button>
+    <div class="reveal" hidden>
+      <div class="card"><div class="head">한 줄로 말하면</div><div class="body"><ul>
+        <li>급여에서 뗀 세금·보험료</li>
+        <li>학교 돈이 아닌 맡아 둔 돈</li>
+        <li>다음 달 10일까지 납부</li>
+        <li>납부 후 잔액은 0</li>
+      </ul></div></div>
+    </div>
+  </div>
+  <div class="note"><b>설명</b>원천징수 예수금은 직원 급여에서 떼어 세무서, 지자체, 공단에 대신 내기 위해 잠시 맡아 둔 돈입니다. 그래서 학교 예산(세출)이 아니라 세입세출외현금 보관금으로 관리합니다. 소득세, 지방소득세, 4대보험 모두 다음 달 10일까지 납부하는 것이 원칙입니다.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>처리 흐름 1~3단계</h2>
+  <ol class="steps">
+    <li><span class="lab">1단계</span><span class="txt">급여 지출결의에서 공제액을 입력한다</span></li>
+    <li><span class="lab">2단계</span><span class="txt">공제액이 예수금 수입으로 잡혔는지 본다</span></li>
+    <li><span class="lab">3단계</span><span class="txt">신고서·고지서와 낼 금액을 대조한다</span></li>
+  </ol>
+  <p class="notice">급여 지급일(예: 11월 20일)부터 다음 달 초까지</p>
+  <div class="act">
+    <div class="kind">눌러서 답 펼치기</div>
+    <div class="q">예수금은 어디에서 처음 생길까요?</div>
+    <button class="reveal-btn" data-reveal>답 펼치기</button>
+    <div class="reveal" hidden><div class="note">출발점은 세입세출외현금 메뉴가 아니라 급여 지출결의입니다. 급여를 지급하는 순간 예수금이 생깁니다.</div></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>처리 흐름 4~6단계</h2>
+  <ol class="steps">
+    <li><span class="lab">4단계</span><span class="txt">본인부담분을 세입세출외현금에서 낸다</span></li>
+    <li><span class="lab">5단계</span><span class="txt">기관부담금은 세출 예산으로 낸다</span></li>
+    <li><span class="lab">6단계</span><span class="txt">월말에 종류별 잔액이 0인지 확인한다</span></li>
+  </ol>
+  <p class="notice">다음 달 10일 납부기한까지</p>
+  <div class="note"><b>설명</b>납부할 때는 고지서 한 장을 본인부담분(세입세출외현금)과 기관부담분(세출)으로 나누어 처리합니다.</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>① 급여 지출결의</h2>
+  <div class="win">
+    <div class="t"><span>학교회계 · 지출결의 등록</span><span>교육용 예시 화면</span></div>
+    <div class="m">메뉴 학교회계 › 지출관리 › 지출결의 등록 <span class="tag">[추정]</span></div>
+    <dl class="fields">
+      <div><dt>결의일자</dt><dd>2026-11-20</dd></div>
+      <div><dt>지급총액</dt><dd>2,600,000원</dd></div>
+      <div><dt>적요</dt><dd>11월분 급여(1명)</dd></div>
+      <div><dt>세부사업</dt><dd>학교회계직원 인건비</dd></div>
+    </dl>
+    <div class="tw"><table>
+      <tr><th>공제항목</th><th>연결되는 세입세출외현금 종류 <span class="tag">추정</span></th><th>공제액</th></tr>
+      <tr><td>소득세</td><td>보관금 · 소득세</td><td class="n">42,500</td></tr>
+      <tr><td>지방소득세</td><td>보관금 · 지방소득세</td><td class="n">4,250</td></tr>
+      <tr><td>국민연금(본인)</td><td>보관금 · 국민연금부담금</td><td class="n">117,000</td></tr>
+      <tr><td>건강보험(본인)</td><td>보관금 · 건강보험부담금</td><td class="n">93,470</td></tr>
+      <tr><td>장기요양(본인)</td><td>보관금 · 건강보험부담금</td><td class="n">12,280</td></tr>
+      <tr><td>고용보험(본인)</td><td>보관금 · 고용산재보험</td><td class="n">23,400</td></tr>
+      <tr class="hl"><td colspan="2">공제합계 → 실지급액 2,307,100</td><td class="n">292,900</td></tr>
+    </table></div>
+  </div>
+  <div class="card"><div class="head">여기서 볼 것</div><div class="body"><ul>
+    <li>지급총액 = 실지급액 + 공제합계</li>
+    <li>직원 통장에는 실지급액만 나간다</li>
+    <li>뗀 292,900원이 예수금이 된다</li>
+    <li>공제항목마다 종류가 연결되어야 다음 단계로 넘어간다 <span class="tag">추정</span></li>
+    <li>금액은 모두 가상 예시</li>
+  </ul></div></div>
+  <div class="act" data-choice>
+    <div class="kind">보기를 고르면 바로 해설</div>
+    <div class="q">이 화면에서 직원 통장으로 나가는 금액은?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">2,600,000원</button>
+      <button class="opt" data-ok="1">2,307,100원</button>
+      <button class="opt" data-ok="0">292,900원</button>
+    </div>
+    <div class="fb" hidden data-right="맞습니다. 직원 통장에는 실지급액만 나갑니다. 지급총액 = 실지급액 + 공제합계이고, 뗀 292,900원이 예수금이 됩니다." data-wrong="다시 보세요. 직원 통장에는 실지급액만 나갑니다. 지급총액 2,600,000원에서 공제합계 292,900원을 뺀 2,307,100원이 실지급액입니다."></div>
+  </div>
+  <div class="note"><b>설명</b>급여는 세출 예산으로 지출하지만 직원 통장에는 공제 후 금액만 나갑니다. 뗀 돈은 학교 돈이 아니라 세무서, 지자체, 공단에 낼 때까지 맡아 둔 돈입니다. (메뉴 경로와 종류 연결 방식은 공개 자료로 확인하지 못한 추정입니다. 실제 화면과 대조하세요.)</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>② 예수금 수입 확인</h2>
+  <div class="win">
+    <div class="t"><span>학교회계 · 세입세출외현금 수입내역</span><span>교육용 예시 화면</span></div>
+    <div class="m">메뉴 학교회계 › 세입세출외현금 › 수입관리 › 수입내역 조회 <span class="tag">[추정]</span></div>
+    <dl class="fields">
+      <div><dt>조회기간</dt><dd>2026-11-01 ~ 11-30</dd></div>
+      <div><dt>구분</dt><dd>보관금</dd></div>
+    </dl>
+    <div class="tw"><table>
+      <tr><th>수입일자</th><th>종류</th><th>수입구분</th><th>적요</th><th>금액</th></tr>
+      <tr><td>11-20</td><td>소득세</td><td>대체</td><td>11월 급여 공제</td><td class="n">42,500</td></tr>
+      <tr><td>11-20</td><td>지방소득세</td><td>대체</td><td>11월 급여 공제</td><td class="n">4,250</td></tr>
+      <tr><td>11-20</td><td>국민연금부담금</td><td>대체</td><td>11월 급여 공제</td><td class="n">117,000</td></tr>
+      <tr><td>11-20</td><td>건강보험부담금</td><td>대체</td><td>건강보험분</td><td class="n">93,470</td></tr>
+      <tr><td>11-20</td><td>건강보험부담금</td><td>대체</td><td>장기요양분</td><td class="n">12,280</td></tr>
+      <tr><td>11-20</td><td>고용산재보험</td><td>대체</td><td>11월 급여 공제</td><td class="n">23,400</td></tr>
+      <tr class="hl"><td colspan="4">합계 (1단계 공제합계와 같아야 함)</td><td class="n">292,900</td></tr>
+    </table></div>
+  </div>
+  <div class="card"><div class="head">여기서 볼 것</div><div class="body"><ul>
+    <li>급여 나간 날, 같은 금액이 종류별로 수입되었는가</li>
+    <li>돈이 실제로 움직이지 않고 계정만 바뀌어 '대체 수입'이라 부른다</li>
+    <li>자동으로 잡히는지, 수입결의를 따로 하는지는 실제 화면에서 확인 <span class="tag">추정</span></li>
+  </ul></div></div>
+  <div class="act" data-choice>
+    <div class="kind">보기를 고르면 바로 해설</div>
+    <div class="q">수입내역 합계는 얼마여야 할까요?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">2,600,000원</button>
+      <button class="opt" data-ok="1">292,900원</button>
+      <button class="opt" data-ok="0">2,307,100원</button>
+    </div>
+    <div class="fb" hidden data-right="맞습니다. 합계는 1단계 공제합계와 같아야 합니다. 급여 나간 날, 같은 금액이 종류별로 수입되었는지 꼭 보세요." data-wrong="다시 보세요. 합계는 1단계 공제합계(292,900원)와 같아야 합니다."></div>
+  </div>
+  <div class="note"><b>설명</b>지출결의가 집행되면 공제액이 종류별로 세입세출외현금에 들어옵니다. 실제 돈은 움직이지 않고 계정만 바뀌므로 흔히 대체 수입이라고 부릅니다.</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div style="text-align:center"><span class="confuse">헷갈림 주의 2</span></div>
+  <h2>③ 납부액 대조</h2>
+  <div class="win">
+    <div class="t"><span>12월 납부 대조표 (행정실 작성용)</span><span>교육용 예시 화면</span></div>
+    <div class="m">외부 시스템: 홈택스 · 위택스 · 4대보험 고지서</div>
+    <div class="tw"><table>
+      <tr><th>항목</th><th>확인하는 곳</th><th>맡아 둔 금액</th><th>기관부담</th><th>낼 금액</th><th>기한</th></tr>
+      <tr><td>소득세</td><td>홈택스 신고</td><td class="n">42,500</td><td class="n">–</td><td class="n">42,500</td><td>12-10</td></tr>
+      <tr><td>지방소득세</td><td>위택스 신고</td><td class="n">4,250</td><td class="n">–</td><td class="n">4,250</td><td>12-10</td></tr>
+      <tr><td>국민연금</td><td>공단 고지서</td><td class="n">117,000</td><td class="n">117,000</td><td class="n">234,000</td><td>12-10</td></tr>
+      <tr><td>건강보험</td><td>공단 고지서</td><td class="n">93,470</td><td class="n">93,470</td><td class="n">186,940</td><td>12-10</td></tr>
+      <tr><td>장기요양</td><td>공단 고지서</td><td class="n">12,280</td><td class="n">12,280</td><td class="n">24,560</td><td>12-10</td></tr>
+      <tr class="hl"><td>고용보험</td><td>공단 고지서</td><td class="n">23,400</td><td class="n">28,600</td><td class="n">52,000</td><td>12-10</td></tr>
+    </table></div>
+  </div>
+  <p style="font-size:15px">고용보험은 기관부담 요율이 더 높아 반반이 아니다. 산재보험은 전액 기관부담이라 예수금이 없다.</p>
+  <div class="card"><div class="head">여기서 볼 것</div><div class="body"><ul>
+    <li>세금·4대보험 모두 다음 달 10일까지 <span class="tag ok">근거</span></li>
+    <li>세금은 학교가 신고한 금액, 4대보험은 공단이 고지한 금액을 낸다</li>
+    <li>고지액 = 본인부담 + 기관부담</li>
+    <li>고지서 금액을 통째로 예수금에서 빼면 안 된다</li>
+  </ul></div></div>
+  <div class="act" data-choice>
+    <div class="kind">보기를 고르면 바로 해설</div>
+    <div class="q">고용보험 고지액 52,000원 중 예수금(세입세출외현금)에서 낼 금액은?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">52,000원</button>
+      <button class="opt" data-ok="1">23,400원</button>
+      <button class="opt" data-ok="0">28,600원</button>
+    </div>
+    <div class="fb" hidden data-right="맞습니다. 고지액 = 본인부담 + 기관부담입니다. 예수금에서는 맡아 둔 본인부담 23,400원만 냅니다." data-wrong="다시 보세요. 고지서 금액을 통째로 예수금에서 빼면 안 됩니다. 맡아 둔 금액은 본인부담 23,400원이고, 28,600원은 기관부담입니다."></div>
+  </div>
+  <div class="note"><b>설명</b>세금은 학교가 신고해서 내고, 4대보험은 공단이 고지한 금액을 냅니다. 그래서 맡아 둔 금액과 실제 낼 금액이 다를 수 있습니다. (금액은 가상 예시)</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>④ 예수금 납부</h2>
+  <div class="win">
+    <div class="t"><span>학교회계 · 세입세출외현금 지출(반환)결의</span><span>교육용 예시 화면</span></div>
+    <div class="m">메뉴 학교회계 › 세입세출외현금 › 지출관리 › 지출결의 등록 <span class="tag">[추정]</span></div>
+    <dl class="fields">
+      <div><dt>결의일자</dt><dd>2026-12-08</dd></div>
+      <div><dt>구분/종류</dt><dd>보관금 · 고용산재보험</dd></div>
+      <div><dt>적요</dt><dd>11월분 고용보험 본인분</dd></div>
+      <div><dt>금액</dt><dd>23,400원</dd></div>
+      <div><dt>지급방법</dt><dd>가상계좌 입금 <span class="tag">[추정]</span></dd></div>
+      <div><dt>입금계좌</dt><dd>고지서 가상계좌</dd></div>
+    </dl>
+    <div class="tw"><table>
+      <tr><th>같은 날 등록할 지출결의</th><th>종류</th><th>금액</th></tr>
+      <tr><td>소득세 납부</td><td>소득세</td><td class="n">42,500</td></tr>
+      <tr><td>지방소득세 납부</td><td>지방소득세</td><td class="n">4,250</td></tr>
+      <tr><td>국민연금 본인분</td><td>국민연금부담금</td><td class="n">117,000</td></tr>
+      <tr><td>건강·장기요양 본인분</td><td>건강보험부담금</td><td class="n">105,750</td></tr>
+      <tr><td>고용보험 본인분 (위 입력 화면)</td><td>고용산재보험</td><td class="n">23,400</td></tr>
+      <tr class="hl"><td colspan="2">예수금 지출 합계</td><td class="n">292,900</td></tr>
+    </table></div>
+  </div>
+  <div class="card"><div class="head">여기서 볼 것</div><div class="body"><ul>
+    <li>맡아 둔 금액만 세입세출외현금에서 낸다</li>
+    <li>종류별로 한 건씩 결의한다</li>
+    <li>지급방법 항목명과 선택지 <span class="tag">추정</span></li>
+    <li>출납폐쇄기한이 없어 안 내면 잔액이 다음 해로 넘어간다 <span class="tag ok">근거</span></li>
+  </ul></div></div>
+  <div class="act">
+    <div class="kind">눌러서 답 펼치기</div>
+    <div class="q">세입세출외현금 예수금을 내지 않고 두면 어떻게 될까요?</div>
+    <button class="reveal-btn" data-reveal>답 펼치기</button>
+    <div class="reveal" hidden><div class="note">세입세출외현금은 출납폐쇄기한이 없어요. 대신 안 내면 잔액이 다음 해로 계속 따라갑니다.</div></div>
+  </div>
+  <div class="note"><b>설명</b>종류별로 맡아 둔 금액만 세입세출외현금 지출로 냅니다. 납부서의 전자납부번호나 가상계좌를 입금 계좌로 넣습니다. 한 고지서를 예수금(본인)과 세출(기관)로 나누어 결의합니다.</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div style="text-align:center"><span class="confuse">헷갈림 주의 2</span></div>
+  <h2>⑤ 기관부담금 지출</h2>
+  <div class="two">
+    <div class="card"><div class="head">본인부담 23,400원</div><div class="body"><ol>
+      <li>직원에게서 맡아 둔 돈</li><li>세입세출외현금 지출</li><li>종류: 고용산재보험</li><li>고지서 계좌로 납부</li>
+    </ol></div></div>
+    <div class="card"><div class="head">기관부담 28,600원</div><div class="body"><ol>
+      <li>학교 예산</li><li>학교회계 지출결의</li><li>과목: 기관부담금(추정)</li><li>같은 고지서로 납부</li>
+    </ol></div></div>
+  </div>
+  <div class="act">
+    <div class="kind">눌러서 답 펼치기</div>
+    <div class="q">기관부담금이 부족할 때 소득세 예수금 남은 돈으로 메워도 될까요?</div>
+    <button class="reveal-btn" data-reveal>답 펼치기</button>
+    <div class="reveal" hidden><div class="note">부족한 기관부담금을 소득세 예수금 남은 돈으로 메우면 감사 지적 사례가 됩니다. 경기도교육청 세입세출외현금 관리요령(2024.3)에는 개인부담금을 정산하지 않고 부족분을 전월 잔액이나 소득세 납부 잔액으로 납부한 부적정 사례가 실려 있습니다.</div></div>
+  </div>
+  <div class="note"><b>설명</b>고용보험 11월분 고지액 52,000원을 나누는 예입니다. 고지액 중 학교가 내는 몫은 맡아 둔 돈이 아니라 학교 예산이므로 인건비 세부사업의 기관부담금 과목에서 일반 지출결의로 냅니다.</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div style="text-align:center"><span class="confuse">헷갈림 주의 3</span></div>
+  <h2>⑥ 월말 잔액 대사</h2>
+  <div class="win">
+    <div class="t"><span>학교회계 · 세입세출외현금 종류별 잔액</span><span>교육용 예시 화면</span></div>
+    <div class="m">메뉴 학교회계 › 세입세출외현금 › 출납부 / 잔액 조회 <span class="tag">[추정]</span></div>
+    <div class="tw"><table>
+      <tr><th>종류</th><th>전월이월</th><th>수입</th><th>지출</th><th>잔액</th><th>상태</th></tr>
+      <tr><td>소득세</td><td class="n">0</td><td class="n">42,500</td><td class="n">42,500</td><td class="n">0</td><td class="tag ok">정상</td></tr>
+      <tr><td>지방소득세</td><td class="n">0</td><td class="n">4,250</td><td class="n">4,250</td><td class="n">0</td><td class="tag ok">정상</td></tr>
+      <tr><td>국민연금부담금</td><td class="n">0</td><td class="n">117,000</td><td class="n">117,000</td><td class="n">0</td><td class="tag ok">정상</td></tr>
+      <tr class="hl"><td>건강보험부담금</td><td class="n">3,120</td><td class="n">105,750</td><td class="n">105,750</td><td class="n">3,120</td><td class="tag">확인</td></tr>
+      <tr><td>고용산재보험</td><td class="n">0</td><td class="n">23,400</td><td class="n">23,400</td><td class="n">0</td><td class="tag ok">정상</td></tr>
+    </table></div>
+  </div>
+  <div class="card"><div class="head">여기서 볼 것</div><div class="body"><ul>
+    <li>원천징수 관련 종류의 잔액은 0이어야 한다</li>
+    <li>4대보험 미정산액이 쌓이기 쉽다 <span class="tag ok">근거</span></li>
+    <li>돌려줄 돈은 반환, 더 낼 돈은 다음 달 납부에 포함</li>
+    <li>출납원 외 1명 이상이 함께 확인 <span class="tag ok">근거</span></li>
+  </ul></div></div>
+  <div class="act" data-choice>
+    <div class="kind">보기를 고르면 바로 해설</div>
+    <div class="q">건강보험부담금 잔액 3,120원이 남았습니다. 무엇을 할까요?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">다음 달까지 그대로 둔다</button>
+      <button class="opt" data-ok="1">남은 이유를 찾아 정산한다</button>
+      <button class="opt" data-ok="0">다른 종류 잔액으로 맞춘다</button>
+    </div>
+    <div class="fb" hidden data-right="맞습니다. 남거나 마이너스면 원인을 찾아 정산합니다. 연말정산 환급·추가징수 반영 누락 / 중도 퇴사자 정산분 미반환 / 공제액과 고지액 차이 방치를 확인하고, 돌려줄 돈은 반환, 더 낼 돈은 다음 달 납부에 포함합니다." data-wrong="다시 보세요. 원천징수 관련 종류의 잔액은 0이어야 합니다. 그대로 두면 4대보험 미정산액이 쌓이고, 다른 종류 잔액으로 메우는 것은 자주 하는 실수입니다."></div>
+  </div>
+  <div class="note"><b>설명</b>11월분을 다 냈다면 원천징수 관련 종류의 잔액은 0이어야 합니다. 직원에게 돌려줄 돈이면 반환 지출, 공단에 더 낼 돈이면 다음 달 납부에 포함하고, 정리 근거를 증빙에 함께 편철합니다. 잔액이 0이 아닌 종류가 보이면, 그게 이번 달 할 일입니다.</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2>자주 하는 실수</h2>
+  <div class="card"><div class="head">감사 지적으로 이어지기 쉬운 세 가지</div><div class="body">
+    <ol class="goals" style="grid-template-columns:1fr">
+      <li><span class="num">1</span>고지서 금액 전부를 예수금에서 납부</li>
+      <li><span class="num">2</span>부족분을 다른 종류 잔액으로 메움</li>
+      <li><span class="num">3</span>4대보험 정산 차액을 그대로 둠</li>
+    </ol>
+  </div></div>
+  <div class="act">
+    <div class="kind">체크리스트 · 나는 이렇게 처리한다</div>
+    <ul class="check" data-check>
+      <li><label><input type="checkbox" id="c12-1"><span>고지액에는 기관부담분이 섞여 있습니다. 예수금에서는 본인부담분만 냅니다.</span></label></li>
+      <li><label><input type="checkbox" id="c12-2"><span>종류별 돈은 섞지 않습니다.</span></label></li>
+      <li><label><input type="checkbox" id="c12-3"><span>연말정산, 퇴사, 요율 변경 때 차액을 바로 반환하거나 추가 납부합니다.</span></label></li>
+    </ul>
+    <div class="count" aria-live="polite"></div>
+  </div>
+  <div class="note"><b>설명</b>경기도교육청 세입세출외현금 관리요령(2024.3) 부적정 사례: 개인부담금을 정산하지 않고 부족분을 전월 잔액이나 소득세 납부 잔액으로 납부. 같은 요령에 4대보험료 정산 없이 납부해 미정산액이 늘어나는 사례가 많다고 되어 있습니다.</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>실습: 직접 계산하기</h2>
+  <div class="two">
+    <div class="card"><div class="head">문제 상황</div><div class="body"><ul>
+      <li>11월 급여 3,000,000원</li><li>소득세 60,000원</li><li>지방소득세 6,000원</li><li>고용보험(본인) 27,000원</li><li>고용보험 고지액 60,000원</li>
+    </ul></div></div>
+    <div class="card"><div class="head">풀어 볼 문제</div><div class="body">
+      <div class="calc">
+        <label for="a1">① 실지급액은?<input id="a1" inputmode="numeric" placeholder="원" autocomplete="off"></label>
+        <label for="a2">② 세입세출외현금 지출 합계는?<input id="a2" inputmode="numeric" placeholder="원" autocomplete="off"></label>
+        <label for="a3">③ 세출로 낼 기관부담금은?<input id="a3" inputmode="numeric" placeholder="원" autocomplete="off"></label>
+      </div>
+    </div></div>
+  </div>
+  <p class="notice">2분 동안 계산해 보고 옆 사람과 맞춰 보세요.</p>
+  <div class="act">
+    <div class="kind">눌러서 답 펼치기</div>
+    <button class="reveal-btn" id="calcBtn" data-reveal>정답 확인</button>
+    <div class="reveal" hidden>
+      <div id="calcResult"></div>
+      <div class="note">① 3,000,000 - 60,000 - 6,000 - 27,000 = 2,907,000원.<br>② 소득세 60,000 + 지방소득세 6,000 + 고용보험 본인분 27,000 = 93,000원.<br>③ 고용보험 고지액 60,000 - 본인분 27,000 = 33,000원(세출 예산).<br>금액은 가상 예시입니다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <h2>오늘의 강의 정리</h2>
+  <div class="act">
+    <div class="kind">체크리스트 · 기억했으면 체크</div>
+    <ul class="check" data-check>
+      <li><label><input type="checkbox" id="c14-1"><span>공제액은 학교 돈이 아니라 맡아 둔 돈이다</span></label></li>
+      <li><label><input type="checkbox" id="c14-2"><span>고지액 = 본인부담(예수금) + 기관부담(세출)</span></label></li>
+      <li><label><input type="checkbox" id="c14-3"><span>다음 달 10일까지 내고, 월말 잔액은 0으로</span></label></li>
+    </ul>
+    <div class="count" aria-live="polite"></div>
+  </div>
+  <div class="act">
+    <div class="kind">한 줄 다짐 적기</div>
+    <label for="pledge" class="q" style="display:block">이번 달 내 업무에서 지킬 한 가지를 적어 보세요.</label>
+    <textarea id="pledge" maxlength="80" placeholder="예: 고지서를 받으면 본인부담과 기관부담부터 나눈다" autocomplete="off"></textarea>
+    <div style="margin-top:8px"><button class="reveal-btn" id="pledgeBtn">다짐 확정</button></div>
+    <div class="pledge-out" id="pledgeOut" hidden></div>
+    <div class="count">적은 내용은 이 화면에만 보이고 어디에도 저장되거나 전송되지 않습니다. 창을 닫으면 사라집니다.</div>
+  </div>
+  <div class="note"><b>설명</b>세 가지만 기억하면 됩니다. 근거: 경기도교육청 세입세출외현금 관리요령(2024.3). K-에듀파인 실제 메뉴명은 공개 자료로 확인하지 못해 화면에 추정으로 표시했습니다.</div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <p style="text-align:center;color:var(--muted)">학교회계 세입세출외현금 연수</p>
+  <div class="big">질문<br>있나요?</div>
+  <p class="notice">다음 화면에서 확인 문제 3개를 풀어 보세요.</p>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <h2>확인 문제</h2>
+  <p style="text-align:center">신규가 가장 헷갈려 하는 세 가지를 문제로 확인합니다.</p>
+
+  <div class="act" data-choice>
+    <div class="kind">헷갈림 1 · 예수금은 누구 돈인가</div>
+    <div class="q">1. 급여에서 뗀 소득세·4대보험 본인부담금에 대한 설명으로 맞는 것은?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">학교 예산(세출)으로 관리한다</button>
+      <button class="opt" data-ok="1">학교 돈이 아닌 맡아 둔 돈이라 세입세출외현금 보관금으로 관리한다</button>
+      <button class="opt" data-ok="0">세입세출외현금 메뉴에서 처음 입력한다</button>
+    </div>
+    <div class="fb" hidden data-right="정답입니다. 원천징수 예수금은 직원 급여에서 떼어 세무서, 지자체, 공단에 대신 내기 위해 잠시 맡아 둔 돈입니다. 출발점은 세입세출외현금 메뉴가 아니라 급여 지출결의입니다." data-wrong="오답입니다. 공제액은 학교 돈이 아니라 맡아 둔 돈이라 학교 예산(세출)이 아니라 세입세출외현금 보관금으로 관리합니다. 출발점은 세입세출외현금 메뉴가 아니라 급여 지출결의입니다."></div>
+  </div>
+
+  <div class="act" data-choice>
+    <div class="kind">헷갈림 2 · 고지액을 어떻게 나누나</div>
+    <div class="q">2. 고용보험 고지액 52,000원(본인부담 23,400원, 기관부담 28,600원)을 바르게 처리한 것은?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">52,000원 전부를 세입세출외현금에서 낸다</button>
+      <button class="opt" data-ok="0">52,000원 전부를 세출 예산으로 낸다</button>
+      <button class="opt" data-ok="1">23,400원은 세입세출외현금, 28,600원은 세출 예산으로 낸다</button>
+    </div>
+    <div class="fb" hidden data-right="정답입니다. 고지액 = 본인부담(예수금) + 기관부담(세출)입니다. 고지서 한 장을 본인부담분(세입세출외현금)과 기관부담분(세출)으로 나누어 처리합니다." data-wrong="오답입니다. 고지서 금액을 통째로 예수금에서 빼면 안 됩니다. 고지액 = 본인부담(예수금) + 기관부담(세출)이므로 23,400원은 세입세출외현금, 28,600원은 세출 예산으로 냅니다."></div>
+  </div>
+
+  <div class="act" data-choice>
+    <div class="kind">헷갈림 3 · 남은 잔액은 어떻게 하나</div>
+    <div class="q">3. 월말에 원천징수 관련 종류의 잔액에 대한 설명으로 맞는 것은?</div>
+    <div class="opts">
+      <button class="opt" data-ok="0">출납폐쇄기한이 없으니 남아 있어도 신경 쓰지 않는다</button>
+      <button class="opt" data-ok="1">잔액은 0이어야 하고, 남거나 마이너스면 원인을 찾아 정산한다</button>
+      <button class="opt" data-ok="0">부족한 종류는 다른 종류 잔액으로 메운다</button>
+    </div>
+    <div class="fb" hidden data-right="정답입니다. 원천징수 관련 종류의 잔액은 0이어야 합니다. 돌려줄 돈은 반환, 더 낼 돈은 다음 달 납부에 포함합니다. 잔액이 0이 아닌 종류가 보이면, 그게 이번 달 할 일입니다." data-wrong="오답입니다. 세입세출외현금은 출납폐쇄기한이 없어 안 내면 잔액이 다음 해로 계속 따라갑니다. 부족분을 다른 종류 잔액으로 메우는 것은 감사 지적으로 이어지기 쉬운 실수입니다."></div>
+  </div>
+
+  <div class="card" id="score" hidden><div class="head">결과</div><div class="body" id="scoreText"></div></div>
+</section>
+
+</main>
+
+<nav class="ctl" aria-label="화면 이동">
+  <button id="prev" aria-label="이전 화면">← 이전</button>
+  <span class="pg" id="pg" aria-live="polite">1 / 16</span>
+  <button id="next" class="next" aria-label="다음 화면">다음 →</button>
+</nav>
+
+<script>
+(function () {
+  // 이 페이지는 서버·저장소·네트워크를 쓰지 않습니다. 모든 입력은 화면에만 남습니다.
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur = 0, main = document.getElementById('main');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  var pg = document.getElementById('pg'), bar = document.getElementById('bar');
+
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle('on', k === cur); });
+    prev.disabled = cur === 0;
+    next.disabled = cur === slides.length - 1;
+    pg.textContent = (cur + 1) + ' / ' + slides.length;
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+    main.scrollTop = 0;
+  }
+  prev.addEventListener('click', function () { show(cur - 1); });
+  next.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+
+  // 눌러서 답 펼치기
+  document.querySelectorAll('[data-reveal]').forEach(function (btn) {
+    var box = btn.parentNode.querySelector('.reveal');
+    var label = btn.textContent;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', function () {
+      var open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '접기' : label;
+      if (open && btn.id === 'calcBtn') checkCalc();
+    });
+  });
+
+  // 보기를 고르면 바로 해설
+  document.querySelectorAll('[data-choice]').forEach(function (act) {
+    var fb = act.querySelector('.fb');
+    var opts = act.querySelectorAll('.opt');
+    opts.forEach(function (o) {
+      o.setAttribute('aria-pressed', 'false');
+      o.addEventListener('click', function () {
+        var ok = o.dataset.ok === '1';
+        opts.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('right', 'wrong'); });
+        o.setAttribute('aria-pressed', 'true');
+        o.classList.add(ok ? 'right' : 'wrong');
+        fb.className = 'fb ' + (ok ? 'right' : 'wrong');
+        fb.innerHTML = '<b>' + (ok ? '정답' : '오답') + '</b>' + (ok ? fb.dataset.right : fb.dataset.wrong);
+        fb.hidden = false;
+        act.dataset.answered = ok ? 'right' : 'wrong';
+        updateScore();
+      });
+    });
+  });
+
+  // 체크리스트
+  document.querySelectorAll('[data-check]').forEach(function (list) {
+    var boxes = list.querySelectorAll('input');
+    var out = list.parentNode.querySelector('.count');
+    function upd() {
+      var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+      out.textContent = n + ' / ' + boxes.length + ' 확인' + (n === boxes.length ? ' · 모두 확인했습니다' : '');
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', upd); });
+    upd();
+  });
+
+  // 실습 계산 확인
+  function num(v) { return parseInt(String(v).replace(/[^0-9]/g, ''), 10); }
+  function checkCalc() {
+    var ans = [2907000, 93000, 33000], html = [];
+    ['a1', 'a2', 'a3'].forEach(function (id, k) {
+      var v = document.getElementById(id).value;
+      var mark = ['①', '②', '③'][k];
+      if (!v.trim()) html.push(mark + ' 입력하지 않음');
+      else html.push(mark + ' ' + (num(v) === ans[k] ? '맞았습니다' : '다시 계산해 보세요'));
+    });
+    document.getElementById('calcResult').textContent = html.join(' · ');
+  }
+
+  // 한 줄 다짐 (저장하지 않음)
+  document.getElementById('pledgeBtn').addEventListener('click', function () {
+    var v = document.getElementById('pledge').value.trim();
+    var out = document.getElementById('pledgeOut');
+    out.textContent = v ? '나의 다짐: ' + v : '한 줄을 먼저 적어 주세요.';
+    out.hidden = false;
+  });
+
+  // 확인 문제 점수
+  function updateScore() {
+    var last = slides[slides.length - 1];
+    var acts = last.querySelectorAll('[data-choice]');
+    var done = 0, right = 0;
+    acts.forEach(function (a) { if (a.dataset.answered) { done++; if (a.dataset.answered === 'right') right++; } });
+    if (done === acts.length) {
+      document.getElementById('score').hidden = false;
+      document.getElementById('scoreText').textContent = acts.length + '문제 중 ' + right + '문제를 맞혔습니다. ' +
+        (right === acts.length ? '헷갈리기 쉬운 세 가지를 모두 정리했습니다.' : '틀린 문제는 다른 보기를 눌러 해설을 다시 읽어 보세요.');
+    }
+  }
+
+  show(0);
+})();
+</script>
+</body>
+</html>
